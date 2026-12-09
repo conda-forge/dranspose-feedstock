@@ -1,0 +1,64 @@
+schema_version: 1
+
+context:
+  name: dranspose
+  version: "0.2.0"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
+  sha256: 32271c83067438726755f87430feb783f2eaacae80f52eb4312ca730434905af
+
+build:
+  number: 1
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  python:
+    entry_points:
+      - dranspose = dranspose.cli:run
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - setuptools
+    - setuptools-scm
+    - pip
+  run:
+    - python >=${{ python_min }}
+    - pyzmq
+    - redis-py
+    - fastapi
+    - uvicorn
+    - numpy
+    - pydantic
+    - pydantic-settings
+    - cbor2
+    - redis-logs
+    - h5py
+
+tests:
+  - python:
+      imports:
+        - dranspose
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+  - requirements:
+      run:
+        - python ${{ python_min }}.*
+    script:
+      - dranspose --help
+
+about:
+  summary: A stream matrix transposition framework
+  license: MIT
+  license_file: LICENSE
+  homepage: https://dranspo.se/
+
+extra:
+  recipe-maintainers:
+    - felix-engelmann
